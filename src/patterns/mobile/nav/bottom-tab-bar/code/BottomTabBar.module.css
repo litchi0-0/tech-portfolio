@@ -1,0 +1,71 @@
+/* 底部 TabBar：白底、上边框、安全区适配 */
+.tabBar {
+  display: flex;
+  width: 100%;
+  background: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  padding: 4px 0 max(4px, env(safe-area-inset-bottom));
+}
+
+.item,
+.itemActive {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0 4px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.item {
+  color: #6b7280;
+}
+
+.itemActive {
+  color: #2f6fed;
+}
+
+.iconWrap {
+  position: relative;
+  display: block;
+}
+
+.icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.label {
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.2px;
+}
+
+.badge {
+  position: absolute;
+  top: -3px;
+  right: -10px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #2f6fed;
+  color: #ffffff;
+  font-size: 10px;
+  font-style: normal;
+  line-height: 16px;
+  text-align: center;
+  box-sizing: border-box;
+}

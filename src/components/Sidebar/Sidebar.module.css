@@ -1,0 +1,129 @@
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--bg-soft);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 56px;
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+  padding: 16px 12px 24px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.platform {
+  margin-bottom: 12px;
+}
+
+.platformLink,
+.platformLinkActive {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  transition: background 0.15s ease;
+}
+
+.platformLink:hover,
+.platformLinkActive:hover {
+  background: #eef1f5;
+}
+
+.platformLinkActive {
+  color: var(--accent);
+}
+
+.cat {
+  margin-top: 2px;
+}
+
+.catLink,
+.catLinkActive {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 6px 22px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.catLink:hover,
+.catLinkActive:hover {
+  background: #eef1f5;
+  color: var(--text);
+}
+
+.catLinkActive {
+  color: var(--accent);
+  background: #eef3fd;
+}
+
+.itemLink,
+.itemLinkActive {
+  display: block;
+  margin: 1px 0 1px 22px;
+  padding: 5px 10px;
+  border-left: 2px solid transparent;
+  border-radius: 0 6px 6px 0;
+  font-size: 13px;
+  color: var(--text-2);
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.itemLink:hover {
+  color: var(--text);
+  background: #eef1f5;
+}
+
+.itemLinkActive {
+  color: var(--accent);
+  background: #eef3fd;
+  border-left-color: var(--accent);
+  font-weight: 500;
+}
+
+.badge {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #e5e7eb;
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  font-weight: 400;
+}
+
+.platformLinkActive .badge,
+.catLinkActive .badge,
+.itemLinkActive .badge {
+  background: #d8e3fb;
+  color: var(--accent);
+}
+
+.empty {
+  padding: 12px 10px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    display: none;
+  }
+}
+
+.compact {
+  padding: 0 12px 12px;
+}

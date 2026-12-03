@@ -1,0 +1,65 @@
+.phoneWrap {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  /* 缩放后高度由内联 style 控制 */
+}
+
+.phone {
+  width: 375px;
+  height: 812px;
+  flex-shrink: 0;
+  position: relative;
+  border: 1px solid #d1d5db;
+  border-radius: 40px;
+  background: var(--bg);
+  overflow: hidden;
+  transform-origin: top center;
+}
+
+/* 顶部刘海线 */
+.notch {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 4px;
+  border-radius: 2px;
+  background: #d1d5db;
+  z-index: 2;
+}
+
+.screen {
+  height: 100%;
+  overflow: hidden;
+}
+
+.desktop {
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.desktopBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d1d5db;
+}
+
+.desktopBody {
+  height: 480px;
+  overflow: auto;
+}

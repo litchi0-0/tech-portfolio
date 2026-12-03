@@ -1,0 +1,161 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.empty {
+  padding: 80px 0;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.heading {
+  display: grid;
+  gap: 6px;
+}
+
+.breadcrumb {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.shortcuts a:hover {
+  border-color: var(--accent);
+}
+
+.demo,
+.codeSection,
+.about {
+  scroll-margin-top: 72px;
+  min-width: 0;
+}
+
+.demo {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: clamp(12px, 3vw, 24px);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-page);
+  font-weight: 600;
+}
+
+.summary {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.stats {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.sectionTitle {
+  margin: 0 0 12px;
+  font-size: var(--fs-section);
+  font-weight: 600;
+}
+
+.demoLoading {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.codeSection {
+  display: flex;
+  flex-direction: column;
+}
+
+.codeHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.codeHeader .sectionTitle {
+  margin: 0;
+}
+
+.promptWrap {
+  position: relative;
+}
+
+.promptActions {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
+}
+
+.promptRaw {
+  margin: 0;
+  padding: 48px 16px 16px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-code);
+  line-height: var(--lh);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-soft);
+}
+
+.aboutText {
+  margin: 0;
+}
+
+.source {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.aboutTags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tagLabel {
+  font-size: 13px;
+  color: var(--text-2);
+}
