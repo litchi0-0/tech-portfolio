@@ -43,7 +43,7 @@ export function CodeBlock({ files, countKey }: CodeBlockProps) {
           items={files.map((f) => ({ key: f.path, label: f.path }))}
         />
       </div>
-      <div className={styles.body}>
+      <div>
         <div className={styles.actions}>
           <CopyButton key={file.path} text={file.content} countKey={countKey} kind="code" />
         </div>

@@ -55,7 +55,7 @@ function Detail({ pattern }: { pattern: PatternMeta }) {
           )}
         </div>
         <nav className={styles.shortcuts} aria-label="条目区块">
-          <a href="#demo">演示</a>
+          <a href={pattern.slug === 'bottom-tab-bar' ? '#demo-tab-bar' : '#demo'}>演示</a>
           {current && <a href="#code">代码</a>}
           <a href="#about">说明</a>
         </nav>

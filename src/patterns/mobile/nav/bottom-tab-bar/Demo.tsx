@@ -18,7 +18,9 @@ export default function Demo() {
         <p className={styles.title}>{PAGE_TITLES[tab] ?? '首页'}</p>
         <p className={styles.hint}>点击底部 Tab 切换选中态</p>
       </div>
-      <BottomTabBar defaultValue="home" onChange={setTab} />
+      <div id="demo-tab-bar" className={styles.controls} tabIndex={-1}>
+        <BottomTabBar defaultValue="home" onChange={setTab} />
+      </div>
     </div>
   );
 }
