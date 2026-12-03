@@ -1,6 +1,8 @@
 # 实现库 v1 实施方案
 
 > 2026-12-03 由三轮 grill 对话定稿。本文件是前端（`tech-portfolio`）与后端（`nu-server`）两条实现线的**共同输入**，两边都以此为准，冲突时先改本文再改代码。
+>
+> 修订：2026-12-03 B 阶段验收后同步 §9（guard 拆分、原子 upsert 及死锁原因）、§10（B3/B4 修复提交、HTTP 状态码说明）。
 
 ## 1. 目标
 
@@ -215,16 +217,19 @@ com.aihy.nuclearledger.pattern/
 ├── PatternStat.java             @Entity → 表 pattern_stats（ddl-auto 自动建表，不写 DDL）
 │                                id, key(unique, 128), codeCopies, promptCopies, views, createdAt, updatedAt
 │                                时间字段 @JsonFormat("yyyy-MM-dd HH:mm:ss") + @PrePersist/@PreUpdate（照抄 Category）
-├── PatternStatRepository.java   findByKey；@Modifying 原子自增 UPDATE … SET x = x + 1 WHERE key = ?
+├── PatternStatRepository.java   findByKey / findByKeyIn；三条 @Modifying 原生 upsert（见下方「自增」一条）
 ├── PatternStatDtos.java         CopyRequest{ kind }, PatternStatResponse, CountsResponse(Map<String, PatternStatResponse>)
-├── PatternGuard.java            check(request, key, kind)：① App Key（AppRepository.findByAppKey + status=1）
+├── PatternGuard.java            checkCopy(request, key, kind)：kind 只认 code / prompt，格式校验先于任何共享状态；
+│                                checkView(request, key)：kind 固定 view，不对外暴露；check(request)：counts 只读入口。
+│                                三者都按 ① App Key（AppRepository.findByAppKey + status=1）
 │                                → ② 单 IP 限流（自有内存固定窗口 120 次/小时，无全局上限）
 │                                → ③ 去重（ip + key + kind 60s，ConcurrentHashMap，@Scheduled 清理）
 │                                顺序不可调换；去重命中返回 false 表示「不计」
-├── PatternService.java          recordCopy / recordView：guard → 原子自增（0 行则先 insert 再 update）→ 返回统计；counts(keys)
+├── PatternService.java          recordCopy / recordView：guard → 单条原子 upsert → 读回统计；counts(keys)
 └── PatternController.java       @Tag("Pattern 实现库计数")，三个接口，构造注入，先 guard 再 service
 ```
 
+- **自增用单条原生 upsert**（MySQL 8）：`INSERT INTO pattern_stats (pattern_key, code_copies, prompt_copies, views, created_at, updated_at) VALUES (:key, 1, 0, 0, NOW(), NOW()) ON DUPLICATE KEY UPDATE code_copies = code_copies + 1, updated_at = NOW()`（prompt / views 同理）。**不要**改回「UPDATE 0 行 → INSERT」：REPEATABLE READ 下 0 行 UPDATE 会加间隙锁，两个并发首写各持间隙锁再 INSERT 互相等待 → 死锁 1213（本地 30 组并发实测 30/30 失败，改 upsert 后 0/30）；`INSERT IGNORE` 也救不了，锁来自 UPDATE。代价是自增 id 有空洞，bigint 无实际影响。
 - `SecurityConfig`：在 `/api/**` authenticated 之前加 `requestMatchers("/api/patterns/**").permitAll()`
 - `application.yml` 新增（与 divination 同名配置**互相独立**，避免联动）：
 
@@ -245,10 +250,10 @@ WHERE NOT EXISTS (SELECT 1 FROM apps WHERE app_key = 'impl_lib_web_2026');
 ```
 
 - 同步更新 `openapi.json`、`CLAUDE.md` / `AGENTS.md`（项目结构、新接口、配置项、App Key 说明）
-- 单测（纯 Mockito，禁 `@SpringBootTest`，不起 Spring 上下文）：
-  - `PatternGuardTest`：App Key 拒绝 → 403；超限 → 429；同 ip+key+kind 60s 内第二次不计；顺序（Key 校验先于限流）
-  - `PatternServiceTest`：首次 insert 后自增；counts 对未入库 key 返回 0
-  - `PatternControllerTest`：守卫先于业务执行
+- 单测（纯 Mockito，禁 `@SpringBootTest`，不起 Spring 上下文；当前 50 例）：
+  - `PatternGuardTest`：App Key 拒绝 → 403；超限 → 429；同 ip+key+kind 60s 内第二次不计；顺序（Key 校验先于限流）；copy 传 kind=view 在去重命中时仍 400；浏览与复制互不去重
+  - `PatternServiceTest`：upsert 后读回统计；counts 对未入库 key 返回 0
+  - `PatternControllerTest`：守卫先于业务执行（含用真实 Guard 的 kind=view 回归）
 - 不做用户 / app 维度隔离（计数是全局的）；不记录 IP
 
 ## 10. 执行计划（提交切片）
@@ -259,11 +264,14 @@ WHERE NOT EXISTS (SELECT 1 FROM apps WHERE app_key = 'impl_lib_web_2026');
 | A | tech-portfolio | `feat: 实现库骨架——布局、导航、路由、注册索引、脚手架、计数接入，跑通底部 TabBar` | 清空旧 src；§7 全部；条目 #1；vitest |
 | B1 | nu-server | `feat: 新增 pattern 计数模块（实体/服务/接口/守卫/单测）` | §9 代码 + 测试 + SecurityConfig + yml |
 | B2 | nu-server | `chore: 注册实现库 Web 应用并同步文档与 openapi` | 种子 SQL + CLAUDE.md/AGENTS.md + openapi.json |
+| B3 | nu-server | `fix: copy 接口在去重前拒绝 kind=view，统一返回 400` | 验收发现：guard 放过 view 且被去重短路（`db3b0ee`） |
+| B4 | nu-server | `fix: 首次写入改为原子 upsert，消除并发首写的脏会话与死锁风险` | 验收发现：异常控制流 + 间隙锁死锁（`52c4d04`） |
 | C1–C19 | tech-portfolio | `feat: 新增条目——<标题>`（每条 1 提交） | 条目 #2–#20 |
 | D | tech-portfolio | `chore: 替换为 macOS 部署脚本并补充 Nginx 反代说明` | deploy.sh + docs/deploy.md |
 
 - A 与 B 并行（契约见 §8）。C 顺序执行，每条提交前 `npm run build` 与 `npx vitest run` 必须绿。
-- nu-server 工作区当前有未跟踪文件（`.DS_Store`、`AGENTS.md`、`docs/superpowers/plans/2026-09-16-portfolio-module.md`），**不要顺手提交**，只 add 本任务 touched 的文件。
+- nu-server 工作区的未跟踪文件（`.DS_Store`、`docs/superpowers/plans/2026-09-16-portfolio-module.md`）**不要顺手提交**，只 add 本任务 touched 的文件（`AGENTS.md` 已随 B2 纳入版本控制）。
+- 后端业务错误经 `GlobalExceptionHandler` 一律 HTTP 400、真实 code 在 JSON body——前端成功判定用 `HTTP 200 && body.code === 200`，失败一律静默降级。
 
 ## 11. v1 验收
 
