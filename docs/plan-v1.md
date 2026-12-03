@@ -273,13 +273,15 @@ WHERE NOT EXISTS (SELECT 1 FROM apps WHERE app_key = 'impl_lib_web_2026');
 - nu-server 工作区的未跟踪文件（`.DS_Store`、`docs/superpowers/plans/2026-09-16-portfolio-module.md`）**不要顺手提交**，只 add 本任务 touched 的文件（`AGENTS.md` 已随 B2 纳入版本控制）。
 - 后端业务错误经 `GlobalExceptionHandler` 一律 HTTP 400、真实 code 在 JSON body——前端成功判定用 `HTTP 200 && body.code === 200`，失败一律静默降级。
 
-## 11. v1 验收
+## 11. v1 验收（2026-12-03 全部通过）
 
-- [ ] 前端 `npm run build` 通过，`npx vitest run` 全绿，`npm run lint` 无错误
-- [ ] 20 个条目全部有真演示、代码、提示词；`registry.test.ts` 通过
-- [ ] nu-server `./mvnw test -Dtest='Pattern*Test'` 全绿
-- [ ] 本地联调：起 MySQL + `./mvnw spring-boot:run` + `npm run dev`，复制代码 / 提示词、打开详情页，`pattern_stats` 表正确累加；60s 内重复操作不累加
-- [ ] 不含上线部署
+- [x] 前端 `npm run build` 通过，`npx vitest run` 全绿，`npm run lint` 无错误
+- [x] 20 个条目全部有真演示、代码、提示词；`registry.test.ts` 通过
+- [x] nu-server `./mvnw test -Dtest='Pattern*Test'` 全绿（50 例）
+- [x] 本地联调：起 MySQL + `./mvnw spring-boot:run` + `npm run dev`，复制代码 / 提示词、打开详情页，`pattern_stats` 表正确累加；60s 内重复操作不累加
+- [x] 不含上线部署
+
+> 完成记录（2026-12-03）：tech-portfolio 在原远程 `e7e651b` 之上有 24 个本地提交（终 `87141dd`）；nu-server 4 个（`63ae9c1` → `52c4d04`）；均未 push。上线按 §12 由用户手动执行。
 
 ## 12. 部署说明（v1 之后，由用户执行）
 
