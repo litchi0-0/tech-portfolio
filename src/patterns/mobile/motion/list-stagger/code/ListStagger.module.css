@@ -1,0 +1,11 @@
+.root { --blue:#2f6fed; --line:#e5e7eb; --soft:#f7f8fa; --ink:#1f2328; --muted:#6b7280; color:var(--ink); background:white; font:14px/1.6 system-ui,sans-serif; }
+.root *, .root *::before, .root *::after { box-sizing:border-box; }
+.root button { font:inherit; cursor:pointer; }
+.root button:focus-visible, .root :focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.button { min-height:44px; padding:6px 14px; border:1px solid var(--line); border-radius:8px; background:white; color:var(--blue); }
+@media (prefers-reduced-motion:reduce) { .root *, .root *::before, .root *::after { animation-duration:1ms !important; animation-delay:0ms !important; transition-duration:1ms !important; } }
+.stage { padding:44px 20px 20px; }
+.list { margin:16px 0; padding:0; list-style:none; counter-reset:steps; }
+.list li { counter-increment:steps; padding:12px; margin-bottom:8px; border-radius:8px; border:1px solid var(--line); background:var(--soft); animation:enter 280ms ease-out both; }
+.list li::before { content:'0' counter(steps); margin-right:12px; color:var(--blue); }
+@keyframes enter { from { opacity:0; transform:translateY(14px); } }
