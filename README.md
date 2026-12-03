@@ -1,22 +1,18 @@
 # 实现库
 
-按 **平台（移动端 / Web）→ 分类 → 条目** 组织的 UI 展示形式速查站。每个条目提供：
+实现库是一个按 **平台（移动端 / Web）→ 分类 → 条目** 组织的 UI 实现速查站。每个条目都有可交互的演示、可逐文件复制的 React 代码，以及可直接复制的中文提示词。
 
-- 一个在页面里**真实运行**的演示
-- **可一键复制的最小可运行代码**
-- **可一键复制的 AI 提示词**
-
-唯一方案来源：[docs/plan-v1.md](docs/plan-v1.md)，冲突时先改方案再改代码。
-
-## 开发
+## 本地开发
 
 ```bash
-npm install
-npm run dev          # http://localhost:5173，/api 代理到 http://localhost:8080
-npm run build
+npm ci
+npm run dev     # 启动开发服务，默认 http://localhost:5173
+npm run build   # 类型检查并构建到 dist/
 npm run lint
-npm run test         # vitest
+npm run test
 ```
+
+开发服务把 `/api` 代理到 `http://localhost:8080`。计数后端未启动时，演示和复制仍然可用。
 
 ## 新增条目
 
@@ -24,10 +20,7 @@ npm run test         # vitest
 npm run new:pattern -- --platform mobile --category nav --slug my-pattern --title "标题"
 ```
 
-生成 `src/patterns/<platform>/<category>/<slug>/` 目录与模板，索引由 `import.meta.glob` 自动收录。
+脚手架在 `src/patterns/<platform>/<category>/<slug>/` 生成元数据、演示、代码和提示词模板，注册索引会自动收录。
 
-## 技术栈
-
-React 19 + Vite 8 + TypeScript + antd 6 + React Router 7 + shiki + CSS Modules + vitest。
-
-视觉：极简白，唯一强调色 `#2f6fed`，Noto Sans SC。
+- [v1 实施方案](docs/plan-v1.md)
+- [生产部署说明](docs/deploy.md)
